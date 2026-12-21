@@ -1,0 +1,30 @@
+{
+ "name": "默書陪跑台 Dictation Buddy HK",
+ "short_name": "默書陪跑台",
+ "description": "默書範圍一撳出練習、錯字間隔重溫、家長只睇進度。冇廣告、資料只存裝置。",
+ "lang": "zh-Hant",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "background_color": "#f6f8f4",
+ "theme_color": "#0b5d4e",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

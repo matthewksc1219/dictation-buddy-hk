@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>默書陪跑台 Dictation Buddy HK</title>
+<meta name="description" content="香港小學生默書陪跑：默書範圍一撳出練習、聽讀默寫、錯字間隔重溫、家長只睇進度。SEN 零負面、冇廣告、MIT 開源、資料只存裝置。">
+<meta property="og:title" content="默書陪跑台 Dictation Buddy HK">
+<meta property="og:description" content="慢慢嚟，唔使驚錯。冇廣告、開源、資料只存裝置。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icons/icon-512.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b5d4e">
+<style>
+:root{--bg:#f6f8f4;--card:#fff;--ink:#17302a;--muted:#567066;--brand:#0b5d4e;--brand2:#f08c2e;--soft:#e7f1ec;--line:#dce7e1;--fs:18px;--radius:20px}
+body.big{--fs:21px}body.huge{--fs:24px}
+body.contrast{--bg:#fff;--card:#fff;--ink:#000;--muted:#222;--brand:#004d3d;--soft:#e8e8e8;--line:#555}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);font-size:var(--fs);line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px 110px}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{max-width:880px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topin img{width:40px;height:40px;border-radius:10px}
+.topin h1{font-size:1.15em;margin:0;line-height:1.25}
+.topin .sub{font-size:.78em;color:var(--muted)}
+.spacer{flex:1}
+select,input[type=text],textarea{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
+textarea{min-height:150px;resize:vertical}
+:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:18px 0;box-shadow:0 2px 10px rgba(11,93,78,.06)}
+.hero{background:linear-gradient(135deg,#083f34,#0b5d4e 60%,#12805f);color:#fff;border:0}
+.hero p{color:#d8efe6;margin:6px 0}
+h2{font-size:1.35em;margin:0 0 10px;line-height:1.3}
+h3{margin:0 0 8px}
+.muted{color:var(--muted);font-size:.92em}
+.btn{font:inherit;font-weight:600;border-radius:16px;border:2px solid var(--brand);background:var(--brand);color:#fff;min-height:56px;padding:12px 22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.secondary{background:var(--card);color:var(--brand)}
+.btn.soft{background:var(--soft);border-color:var(--soft);color:var(--ink)}
+.btn.warn{background:var(--card);border-color:#c0392b;color:#c0392b}
+.btn[aria-pressed=true]{background:var(--brand2);border-color:var(--brand2);color:#231300}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.stat{background:var(--soft);border-radius:16px;padding:16px;text-align:center}
+.stat b{display:block;font-size:1.7em;line-height:1.2}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.word{font-size:2.6em;font-weight:700;text-align:center;letter-spacing:.06em;padding:26px 10px;word-break:break-word;line-height:1.3}
+.word.covered{filter:blur(14px);user-select:none}
+.mask{font-size:2.2em;text-align:center;letter-spacing:.18em;padding:20px 10px;word-break:break-word}
+.feedback{border-radius:16px;padding:16px;margin-top:16px;background:var(--soft)}
+.feedback.good{background:#e2f4e4}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.bottom button{font:inherit;font-size:.86em;background:none;border:0;color:var(--muted);min-height:62px;cursor:pointer;padding:8px 4px}
+nav.bottom button[aria-current=page]{color:var(--brand);font-weight:700;box-shadow:inset 0 3px 0 var(--brand2)}
+.setitem{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.setitem .grow{flex:1 1 200px;min-width:0}
+.bar{height:14px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand2)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:12px}
+.chart div{flex:1;background:var(--brand);border-radius:8px 8px 0 0;min-height:4px;position:relative}
+.chart span{position:absolute;left:0;right:0;top:-1.5em;text-align:center;font-size:.75em;color:var(--muted)}
+.chip{display:inline-block;background:var(--soft);border-radius:999px;padding:6px 14px;margin:4px 4px 0 0}
+#updateBar{position:fixed;left:12px;right:12px;bottom:78px;z-index:40;background:var(--card);border:2px solid var(--brand);border-radius:16px;padding:14px;display:none;gap:10px;flex-wrap:wrap;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#updateBar.show{display:flex}
+.advanced-only{display:none}
+body.advanced .advanced-only{display:block}
+body.advanced .advanced-only.row,body.advanced .advanced-only.btn{display:flex}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body.reduce-motion *{transition:none!important;animation:none!important}
+#printArea{display:none}
+@media print{body>*{display:none!important}#printArea{display:block!important;color:#000;font-size:20px}
+#printArea .prow{border-bottom:1px solid #999;padding:18px 0;display:flex;gap:24px}
+#printArea .blank{flex:1;border-bottom:2px dotted #666;min-height:36px}}
+@media (max-width:520px){.topin{gap:8px;padding:8px 14px}.topin label{display:none}.topin .sub{display:none}.topin h1{font-size:1em}.word{font-size:2.1em}.card{padding:18px}.btn{width:100%}.row>.btn{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+<img src="icon.svg" alt="默書陪跑台 Dictation Buddy HK">
+<div><h1 data-i18n="appName">默書陪跑台</h1><div class="sub">Dictation Buddy HK · v1.0.0</div></div>
+<div class="spacer"></div>
+<label class="sr" for="langSel" data-i18n="language" style="margin:0">語言</label>
+<select id="langSel" style="width:auto" aria-label="Language">
+<option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option><option value="en">English</option>
+</select>
+</div></header>
+
+<main class="wrap" id="main">
+<!-- HOME -->
+<section data-page="home">
+<div class="card hero"><h2 data-i18n="tagline"></h2><p data-i18n="localOnly"></p><p data-i18n="firstNet"></p></div>
+<div class="card">
+<h2 data-i18n="moodQ"></h2>
+<div class="row" role="group" aria-label="mood">
+<button class="btn soft" data-mood="tired" data-i18n="moodTired"></button>
+<button class="btn soft" data-mood="ok" data-i18n="moodOk"></button>
+<button class="btn soft" data-mood="great" data-i18n="moodGreat"></button>
+</div><p class="muted" data-i18n="moodNote"></p>
+<div class="grid" style="margin-top:14px">
+<div class="stat"><b id="dueCount">0</b><span data-i18n="dueToday"></span></div>
+<div class="stat"><b id="starCount">0</b><span data-i18n="stars"></span></div>
+<div class="stat"><b id="totalCount">0</b><span data-i18n="totalWords"></span></div>
+</div>
+<div id="homeEmpty" style="display:none;margin-top:16px"><p data-i18n="noSets"></p>
+<button class="btn" id="sampleBtn" data-i18n="useSample"></button></div>
+<div class="row" style="margin-top:18px">
+<button class="btn" id="startBtn" data-i18n="startPractice"></button>
+<button class="btn secondary" id="reviewBtn" data-i18n="reviewDue"></button>
+</div>
+</div>
+<div class="card" id="modeCard">
+<h2 data-i18n="chooseMode"></h2>
+<div class="row" role="group" aria-label="mode">
+<button class="btn soft" data-pmode="look" data-i18n="modeLook"></button>
+<button class="btn soft" data-pmode="listen" data-i18n="modeListen"></button>
+<button class="btn soft" data-pmode="fill" data-i18n="modeFill"></button>
+</div></div>
+</section>
+
+<!-- PRACTICE -->
+<section data-page="practice" style="display:none">
+<div class="card">
+<p class="muted" id="practiceMeta" aria-live="polite"></p>
+<p class="muted" id="practiceHint"></p>
+<div class="word" id="practiceWord" aria-live="polite"></div>
+<div class="mask" id="practiceMask" style="display:none"></div>
+<p class="muted" id="practiceHintText" style="text-align:center"></p>
+<div class="row" id="listenRow" style="display:none">
+<button class="btn" id="playBtn" data-i18n="play"></button>
+<button class="btn secondary" id="playSlowBtn" data-i18n="playSlow"></button>
+</div>
+<div class="row" id="lookRow" style="display:none">
+<button class="btn secondary" id="coverBtn" data-i18n="cover"></button>
+</div>
+<label for="answerInput" data-i18n="yourAnswer"></label>
+<input type="text" id="answerInput" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div class="feedback" id="feedback" style="display:none" aria-live="polite"></div>
+<div class="row" style="margin-top:16px">
+<button class="btn" id="checkBtn" data-i18n="check"></button>
+<button class="btn secondary" id="gotBtn" data-i18n="gotIt"></button>
+<button class="btn soft" id="againBtn" data-i18n="againBtn"></button>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="btn soft" id="skipBtn" data-i18n="skip"></button>
+<button class="btn soft" id="restBtn" data-i18n="rest"></button>
+<button class="btn secondary" id="nextBtn" data-i18n="next" style="display:none"></button>
+</div>
+</div>
+</section>
+
+<!-- SETS -->
+<section data-page="sets" style="display:none">
+<div class="card"><h2 data-i18n="newSet"></h2>
+<label for="setTitle" data-i18n="setTitle"></label>
+<input type="text" id="setTitle">
+<label for="setSubject" data-i18n="setSubject"></label>
+<select id="setSubject"><option value="chinese" data-i18n="subjChinese"></option><option value="english" data-i18n="subjEnglish"></option><option value="other" data-i18n="subjOther"></option></select>
+<label for="setWords" data-i18n="pasteWords"></label>
+<textarea id="setWords" placeholder="蘋果,生果&#10;學校&#10;apple, a fruit&#10;friend"></textarea>
+<p class="feedback" id="setMsg" style="display:none" aria-live="polite"></p>
+<div class="row" style="margin-top:14px">
+<button class="btn" id="addSetBtn" data-i18n="addSet"></button>
+<label class="btn secondary" for="importFile" data-i18n="importFile" style="margin:0"></label>
+<input type="file" id="importFile" accept=".csv,.txt,text/csv,text/plain" style="display:none">
+<button class="btn soft advanced-only" id="templateBtn" data-i18n="downloadTemplate"></button>
+</div></div>
+<div class="card"><h2 data-i18n="yourSets"></h2><div id="setList"></div></div>
+</section>
+
+<!-- PARENT -->
+<section data-page="parent" style="display:none">
+<div class="card"><h2 data-i18n="parentTitle"></h2><p class="muted" data-i18n="parentNote"></p>
+<div class="grid">
+<div class="stat"><b id="pTotal">0</b><span data-i18n="totalWords"></span></div>
+<div class="stat"><b id="pPractised">0</b><span data-i18n="practised"></span></div>
+<div class="stat"><b id="pMastery">0%</b><span data-i18n="mastery"></span></div>
+<div class="stat"><b id="pDue">0</b><span data-i18n="dueToday"></span></div>
+</div>
+<div class="bar" style="margin-top:16px" aria-hidden="true"><i id="masteryBar" style="width:0%"></i></div>
+<h3 style="margin-top:22px" data-i18n="last7"></h3><div class="chart" id="chart7"></div>
+<h3 style="margin-top:22px" data-i18n="tricky"></h3><div id="trickyList"></div>
+<div class="row advanced-only" style="margin-top:18px">
+<button class="btn secondary" id="printSheetBtn" data-i18n="printSheet"></button>
+<button class="btn secondary" id="printCardsBtn" data-i18n="printCards"></button>
+</div>
+<p class="muted" data-i18n="srsNote"></p>
+</div></section>
+
+<!-- SETTINGS -->
+<section data-page="settings" style="display:none">
+<div class="card"><h2 data-i18n="settingsTitle"></h2>
+<label data-i18n="modeLabel"></label>
+<div class="row"><button class="btn soft" id="modeGeneralBtn" data-i18n="modeGeneral"></button>
+<button class="btn soft" id="modeAdvancedBtn" data-i18n="modeAdvanced"></button></div>
+<label data-i18n="fontSize"></label>
+<div class="row"><button class="btn soft" data-font="std" data-i18n="fontStd"></button>
+<button class="btn soft" data-font="big" data-i18n="fontBig"></button>
+<button class="btn soft" data-font="huge" data-i18n="fontHuge"></button></div>
+<div class="row" style="margin-top:14px">
+<button class="btn soft" id="contrastBtn" data-i18n="highContrast" aria-pressed="false"></button>
+<button class="btn soft" id="motionBtn" data-i18n="reduceMotion" aria-pressed="false"></button>
+</div></div>
+<div class="card"><h2 data-i18n="voiceCheck"></h2><p class="muted" data-i18n="voiceNote"></p>
+<p id="voiceStatus" aria-live="polite"></p>
+<div class="row"><button class="btn secondary" id="testYueBtn" data-i18n="testYue"></button>
+<button class="btn secondary" id="testEnBtn" data-i18n="testEn"></button></div></div>
+<div class="card advanced-only"><h2 data-i18n="backup"></h2><p class="muted" data-i18n="backupNote"></p>
+<div class="row"><button class="btn secondary" id="exportBtn" data-i18n="exportBackup"></button>
+<label class="btn secondary" for="restoreFile" data-i18n="importBackup" style="margin:0"></label>
+<input type="file" id="restoreFile" accept=".json,application/json" style="display:none"></div>
+<p class="feedback" id="backupMsg" style="display:none" aria-live="polite"></p></div>
+<div class="card"><h2 data-i18n="about"></h2><p data-i18n="aboutText"></p><p class="muted" data-i18n="aiNote"></p>
+<p class="muted">v1.0.0 · <a href="https://github.com/matthewksc1219/dictation-buddy-hk">GitHub</a> · MIT</p></div>
+</section>
+</main>
+
+<div id="updateBar" role="status"><span data-i18n="updateAvail"></span>
+<button class="btn" id="updNow" data-i18n="updateNow"></button>
+<button class="btn soft" id="updLater" data-i18n="updateLater"></button>
+<button class="btn soft" id="updSkip" data-i18n="updateSkip"></button></div>
+
+<nav class="bottom" aria-label="main"><div class="in">
+<button data-nav="home" aria-current="page" data-i18n="navHome"></button>
+<button data-nav="sets" data-i18n="navSets"></button>
+<button data-nav="parent" data-i18n="navParent"></button>
+<button data-nav="settings" data-i18n="navSettings"></button>
+</div></nav>
+<div id="printArea" aria-hidden="true"></div>
+<script src="js/core.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
