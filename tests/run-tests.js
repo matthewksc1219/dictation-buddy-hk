@@ -56,6 +56,24 @@ let clean = C.sanitizeBackup({ sets: [], apiKey: "x", nested: { token: "y", keep
 ok("backup scrubs key", !("apiKey" in clean) && !("token" in clean.nested) && clean.nested.keep === 1);
 eq("backup bad", C.sanitizeBackup(null), null);
 
+// dictation date / tonight plan / correction
+ok("valid date", C.validDateStr("2026-12-26")); ok("invalid date", !C.validDateStr("2026-02-30"));
+ok("invalid date text", !C.validDateStr("tomorrow"));
+eq("daysBetween", C.daysBetween("2026-12-25", "2026-12-26"), 1);
+eq("daysBetween past", C.daysBetween("2026-12-25", "2026-12-20"), -5);
+let sets = [
+  { id: "s1", title: "past", date: "2026-12-20", items: [{ id: "a", text: "蘋果" }] },
+  { id: "s2", title: "eve", date: "2026-12-26", items: [{ id: "b", text: "學校" }, { id: "c", text: "朋友" }] },
+  { id: "s3", title: "later", date: "2026-12-30", items: [{ id: "d", text: "happy" }] },
+  { id: "s4", title: "nodate", date: "", items: [{ id: "e", text: "快樂" }] }];
+let plan = C.tonightPlan(sets, { b: { box: 5, again: 0, due: "2027-01-20" }, c: { box: 0, again: 2, due: "2026-12-26" } }, "2026-12-25");
+eq("tonight eve kind", plan.kind, "eve"); eq("tonight eve set", plan.set.id, "s2");
+eq("tonight focus tricky only", plan.focusIds.join(","), "c");
+eq("tonight today", C.tonightPlan(sets, {}, "2026-12-26").kind, "today");
+eq("tonight none past only", C.tonightPlan([sets[0], sets[3]], {}, "2026-12-25").kind, "none");
+eq("correction chars zh", C.correctionChars("蘋果。").join(""), "蘋果");
+eq("correction chars en", C.correctionChars("hi there!").join(""), "hithere");
+
 // i18n completeness
 const langs = Object.keys(I18N);
 eq("3 langs", langs.length, 3);
@@ -81,7 +99,7 @@ ok("stars only increase (no stars -=)", !/stars\s*-=/.test(app));
 ok("localStorage only key", app.includes("dictationBuddyHK.v1"));
 ok("version check same-origin", app.includes('fetch("version.json"'));
 const version = JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8"));
-eq("version 1.0.0", version.version, "1.0.0");
+eq("version 1.1.0", version.version, "1.1.0");
 ok("LICENSE MIT", fs.readFileSync(path.join(root, "LICENSE"), "utf8").includes("MIT License"));
 ["icons/icon-192.png", "icons/icon-512.png", "icon.svg"].forEach(f =>
   ok("icon exists " + f, fs.statSync(path.join(root, f)).size > 200));

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var C = window.DictationCore, I18N = window.DictationI18n;
-  var APP_VERSION = "1.0.0", KEY = "dictationBuddyHK.v1";
+  var APP_VERSION = "1.1.0", KEY = "dictationBuddyHK.v1";
   var SAMPLE = "蘋果,生果\n學校,返學嘅地方\n朋友\n快樂\napple, a fruit\nfriend\nschool\nhappy";
   var state = load();
   var session = null;
@@ -78,11 +78,28 @@
     $("#starCount").textContent = state.stars;
     $("#totalCount").textContent = allItems().length;
     $("#homeEmpty").style.display = state.sets.length ? "none" : "";
+    renderTonight();
   }
-  function addSet(title, subject, text) {
+  function renderTonight() {
+    var plan = C.tonightPlan(state.sets, state.progress, today());
+    var btn = $("#tonightBtn");
+    if (!plan.set) { $("#tonightText").textContent = t("tonightNone"); btn.style.display = "none"; return; }
+    var key = plan.kind === "today" ? "dictationToday" : plan.kind === "eve" ? "dictationTomorrow" : "dictationInDays";
+    $("#tonightText").textContent = t(key).replace("{title}", plan.set.title)
+      .replace("{date}", plan.set.date).replace("{n}", plan.days) + " " +
+      t(plan.days <= 1 ? "tonightEveAdvice" : "tonightComingAdvice");
+    btn.style.display = "";
+    btn.onclick = function () {
+      var ids = {}; plan.focusIds.forEach(function (id) { ids[id] = 1; });
+      startPractice(plan.set.items.filter(function (it) { return ids[it.id]; })
+        .map(function (it) { return { set: plan.set, item: it }; }));
+    };
+  }
+  function addSet(title, subject, text, date) {
     var items = C.parseItems(text).map(function (x) { return { id: uid(), text: x.text, hint: x.hint }; });
     if (!items.length) return null;
-    var set = { id: uid(), title: title, subject: subject, items: items, created: today() };
+    var set = { id: uid(), title: title, subject: subject, items: items, created: today(),
+      date: C.validDateStr(date) ? date : "" };
     state.sets.push(set); save();
     return set;
   }
@@ -186,7 +203,7 @@
     if (!state.sets.length) { box.innerHTML = "<p class='muted'>" + esc(t("noSets")) + "</p>"; return; }
     box.innerHTML = state.sets.map(function (s) {
       return "<div class='setitem'><div class='grow'><b>" + esc(s.title) + "</b><div class='muted'>" +
-        s.items.length + " " + esc(t("words")) + " · " + esc(s.items.slice(0, 6).map(function (i) { return i.text; }).join("、")) +
+        s.items.length + " " + esc(t("words")) + (s.date ? " · 📅 " + esc(s.date) : "") + " · " + esc(s.items.slice(0, 6).map(function (i) { return i.text; }).join("、")) +
         "</div></div><button class='btn' data-practice-set='" + s.id + "'>" + esc(t("practiceThis")) + "</button>" +
         "<button class='btn warn' data-delete-set='" + s.id + "'>" + esc(t("deleteSet")) + "</button></div>";
     }).join("");
@@ -302,10 +319,10 @@
     var title = $("#setTitle").value.trim(), msg = $("#setMsg");
     msg.style.display = "";
     if (!title) { msg.textContent = t("errNoTitle"); return; }
-    var set = addSet(title, $("#setSubject").value, $("#setWords").value);
+    var set = addSet(title, $("#setSubject").value, $("#setWords").value, $("#setDate").value);
     if (!set) { msg.textContent = t("errNoWords"); return; }
     msg.textContent = t("saved") + " " + set.items.length + " " + t("words");
-    $("#setTitle").value = ""; $("#setWords").value = "";
+    $("#setTitle").value = ""; $("#setWords").value = ""; $("#setDate").value = "";
     renderSets(); renderHome();
   };
   $("#importFile").onchange = function () {
@@ -348,6 +365,17 @@
   $("#nextBtn").onclick = function () { if (!session) return; session.idx += 1; renderQuestion(); };
   $("#printSheetBtn").onclick = function () { printList(t("printSheet"), allItems(), false); };
   $("#printCardsBtn").onclick = function () { printList(t("printCards"), trickyItems(), true); };
+  $("#printCorrectionBtn").onclick = function () {
+    var items = trickyItems();
+    $("#printArea").innerHTML = "<h1>" + esc(t("printCorrection")) + "</h1><p>" + esc(t("correctionNote")) + "</p>" +
+      items.map(function (x) {
+        return "<div class='crow'><b>" + esc(x.item.text) + "</b><br>" +
+          C.correctionChars(x.item.text).map(function (ch) {
+            return "<span>" + esc(ch) + "</span><span class='tian'><i></i><i></i><i></i></span>";
+          }).join("") + "</div>";
+      }).join("");
+    window.print();
+  };
   $("#testYueBtn").onclick = function () { speak(t("speakSampleYue"), false); renderVoiceStatus(); };
   $("#testEnBtn").onclick = function () { speak(t("speakSampleEn"), false); renderVoiceStatus(); };
   $("#exportBtn").onclick = function () {

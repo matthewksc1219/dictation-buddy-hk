@@ -116,6 +116,18 @@
     praise1: ["你好專心，繼續慢慢嚟。", "你很专心，继续慢慢来。", "Great focus — keep going gently."],
     praise2: ["記得越嚟越穩啦。", "记得越来越稳了。", "You're remembering more steadily."],
     praise3: ["肯再試，已經好叻。", "肯再试，已经很棒。", "Trying again is already a win."],
+    setDate: ["默書日期（可選）", "默书日期（可选）", "Dictation date (optional)"],
+    setDateHint: ["填咗日期，首頁會溫柔咁提你今晚練邊份。唔填都照用得。", "填了日期，首页会温柔地提你今晚练哪份。不填也照样可用。", "Add a date and the home page will gently suggest what to practise tonight. Optional."],
+    tonightTitle: ["今晚建議", "今晚建议", "Tonight's suggestion"],
+    tonightNone: ["未有填默書日期嘅範圍。喺「默書範圍」加新範圍時可填日期，呢度就會提你。", "未有填默书日期的范围。在「默书范围」加新范围时可填日期，这里就会提你。", "No list has a dictation date yet. Add one when creating a list and this card will guide you."],
+    dictationToday: ["「{title}」今日默書（{date}）。", "「{title}」今日默书（{date}）。", "\"{title}\" dictation is today ({date})."],
+    dictationTomorrow: ["「{title}」聽日默書（{date}）。", "「{title}」明天默书（{date}）。", "\"{title}\" dictation is tomorrow ({date})."],
+    dictationInDays: ["「{title}」仲有 {n} 日默書（{date}）。", "「{title}」还有 {n} 日默书（{date}）。", "\"{title}\" dictation is in {n} days ({date})."],
+    tonightEveAdvice: ["今晚唔使練晒，集中練到期同要多練嘅詞就夠，早啲休息。", "今晚不用练完，集中练到期和要多练的词就够，早点休息。", "Tonight, just focus on due and tricky words — no need to do everything. Rest early."],
+    tonightComingAdvice: ["慢慢嚟，每日少少到期詞就好，唔使趕。", "慢慢来，每日少少到期词就好，不用赶。", "Take it gently — a few due words a day is plenty."],
+    practiseFocus: ["練今晚重點詞", "练今晚重点词", "Practise tonight's focus words"],
+    printCorrection: ["列印錯字改正紙", "列印错字改正纸", "Print correction sheet"],
+    correctionNote: ["每個字寫三次，慢慢寫，唔使計分。", "每个字写三次，慢慢写，不用计分。", "Write each character three times, slowly. No scoring."],
     speakSampleYue: ["你好，我哋一齊慢慢練習默書。", "你好，我们一起慢慢练习默书。", "Hello, let us practise dictation slowly together."],
     speakSampleEn: ["Hello, let us practise spelling together.", "Hello, let us practise spelling together.", "Hello, let us practise spelling together."]
   };

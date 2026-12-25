@@ -112,7 +112,45 @@
     })(copy);
     return copy;
   }
-  var api = { INTERVALS: INTERVALS, normalize: normalize, checkAnswer: checkAnswer,
+  function validDateStr(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ""))) return false;
+    var d = new Date(s + "T12:00:00");
+    return !isNaN(d) && dayKey(d) === s;
+  }
+  function daysBetween(fromStr, toStr) {
+    if (!validDateStr(fromStr) || !validDateStr(toStr)) return null;
+    return Math.round((new Date(toStr + "T12:00:00") - new Date(fromStr + "T12:00:00")) / 86400000);
+  }
+  // Nearest upcoming dictation (today or later); past/invalid dates ignored, no alarm language.
+  function upcomingSet(sets, today) {
+    var best = null;
+    (sets || []).forEach(function (s) {
+      var days = daysBetween(today, s && s.date);
+      if (days === null || days < 0) return;
+      if (!best || days < best.days) best = { set: s, days: days };
+    });
+    return best;
+  }
+  // Tonight's gentle plan: on the eve / day itself focus on due + tricky words of that set.
+  function tonightPlan(sets, progress, today) {
+    var up = upcomingSet(sets, today);
+    if (!up) return { kind: "none", set: null, days: null, focusIds: [] };
+    var focus = up.set.items.filter(function (it) {
+      var p = (progress || {})[it.id];
+      return isDue(p, today) || (p && p.again > 0 && p.box < 3);
+    }).map(function (it) { return it.id; });
+    if (!focus.length) focus = up.set.items.map(function (it) { return it.id; });
+    return { kind: up.days === 0 ? "today" : up.days === 1 ? "eve" : "coming",
+             set: up.set, days: up.days, focusIds: focus };
+  }
+  // Characters worth copying in correction practice (skip spaces/punctuation).
+  function correctionChars(text) {
+    return Array.from(String(text || "")).filter(function (c) {
+      return /[\u4e00-\u9fffA-Za-z0-9]/.test(c);
+    });
+  }
+  var api = { INTERVALS: INTERVALS, validDateStr: validDateStr, daysBetween: daysBetween,
+    upcomingSet: upcomingSet, tonightPlan: tonightPlan, correctionChars: correctionChars, normalize: normalize, checkAnswer: checkAnswer,
     parseItems: parseItems, parseCsvLine: parseCsvLine, detectLang: detectLang,
     maskText: maskText, dayKey: dayKey, addDays: addDays, schedule: schedule,
     isDue: isDue, mastery: mastery, suggestedCount: suggestedCount, sanitizeBackup: sanitizeBackup };
